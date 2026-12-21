@@ -1,7 +1,7 @@
 // With the server (backend/Code.gs running in Node via tests/mock/server.js): accounts across devices, KP sync, WhatsApp share, admin.
 const {chromium} = require('playwright'); const fs = require('fs'), path = require('path');
 const B = process.env.BASE || 'http://localhost:8766/', API = process.env.API || 'http://localhost:8790/', OUT = process.env.OUT || '/tmp/shots';
-const ADMIN = (fs.readFileSync(path.join(__dirname, '..', 'backend', 'Code.gs'), 'utf8').match(/ADMIN_PASSWORD = '([^']*)'/) || [])[1];
+const ADMIN = process.env.MOCK_ADMIN || 'mock-admin-pass';
 const data = fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8').replace(/api: *'[^']*'/, "api: '" + API + "'");
 (async () => {
   const b = await chromium.launch(); const errs = [];

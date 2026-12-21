@@ -2,7 +2,9 @@
  * Isatis Construction agent portal · server (Google Apps Script bound to a Google Sheet).
  * Setup: backend/SETUP.md. Sheets "Agents", "Offers", "Units" are created automatically.
  *
- * 1) Change ADMIN_PASSWORD below before deploying.
+ * 1) Admin password: run setup() once. If ADMIN_PASSWORD below is left as is, setup() creates a random password,
+ *    keeps it in Script Properties and writes it to the sheet "Админ" of the spreadsheet (visible only to its owner).
+ *    To use your own password, put it in ADMIN_PASSWORD (or in Script Properties → ADMIN_PASSWORD) and redeploy.
  * 2) Passwords of agents never reach the server in plain text: the browser sends a SHA-256 hash.
  * 3) Offers contain no client personal data — only units, prices and the payment plan.
  */
@@ -46,7 +48,12 @@ function offersOf_(agentId) {
 function statuses_() {
   const m = {}; rows_(sheet_('Units', UNIT_COLS), UNIT_COLS).forEach(u => { if (u.key && u.status) m[String(u.key)] = String(u.status); }); return m;
 }
-const isAdmin_ = b => String(b.admin || '') === ADMIN_PASSWORD;
+const DEFAULT_PASS_ = 'СМЕНИТЕ-ПАРОЛЬ';
+function adminPass_() {
+  if (ADMIN_PASSWORD && ADMIN_PASSWORD !== DEFAULT_PASS_) return ADMIN_PASSWORD;
+  return PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
+}
+const isAdmin_ = b => { const p = adminPass_(); return !!p && p.length >= 8 && String(b.admin || '') === p; };
 
 function handle_(b) {
   const now = new Date().toISOString();
@@ -142,4 +149,15 @@ function doGet(e) {
   if (p.action === 'status') return out_(handle_({ action: 'status' }));
   return out_({ ok: true, service: 'Isatis Construction agent portal' });
 }
-function setup() { sheet_('Agents', AGENT_COLS); sheet_('Offers', OFFER_COLS); sheet_('Units', UNIT_COLS); Logger.log('Таблица: ' + ss_().getUrl()); }
+function setup() {
+  sheet_('Agents', AGENT_COLS); sheet_('Offers', OFFER_COLS); sheet_('Units', UNIT_COLS);
+  const pr = PropertiesService.getScriptProperties();
+  if ((!ADMIN_PASSWORD || ADMIN_PASSWORD === DEFAULT_PASS_) && !pr.getProperty('ADMIN_PASSWORD')) {
+    const pass = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+    pr.setProperty('ADMIN_PASSWORD', pass);
+    const ss = ss_(); const sh = ss.getSheetByName('Админ') || ss.insertSheet('Админ');
+    sh.getRange(1, 1, 3, 2).setValues([['Пароль админки портала', pass], ['Где ввести', 'Портал → ссылка «Админка» внизу страницы'], ['Сменить', 'Apps Script → Настройки проекта → Свойства скрипта → ADMIN_PASSWORD']]);
+    sh.setColumnWidth(1, 260); sh.setColumnWidth(2, 420);
+  }
+  Logger.log('Таблица: ' + ss_().getUrl());
+}
