@@ -2,7 +2,7 @@
 window.IS = {
   updated: '2026-12-07',
   /* Google Apps Script web-app URL (see backend/SETUP.md). */
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbyE5gJoZMGrweWYSeaRZSB3s40SvAYus8GTOlzi01wHe9s7fLN0smbPcVv0z7IeqboW/exec',
   company: {
     name: 'Isatis Construction',
     tag: 'Isatis Construction Group · застройщик Северного Кипра',
