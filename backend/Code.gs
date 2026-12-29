@@ -9,6 +9,7 @@
  * 3) Offers contain no client personal data — only units, prices and the payment plan.
  */
 const ADMIN_PASSWORD = 'СМЕНИТЕ-ПАРОЛЬ';
+const ADMIN_LOGIN = 'СМЕНИТЕ-ЛОГИН'; // asked together with the password; the real one, like the password, lives only in the deployed script
 /* Sign in with Google: paste the OAuth Client ID (ends with .apps.googleusercontent.com) between the quotes, see backend/SETUP.md. Empty = no Google button on the site. The ID is public, not a password. */
 const GOOGLE_CLIENT_ID = '136690146411-sc5kgpopglsppo8rm7trc8lrqbmbnsv7.apps.googleusercontent.com';
 
@@ -58,7 +59,7 @@ function adminPass_() {
   if (ADMIN_PASSWORD && ADMIN_PASSWORD !== DEFAULT_PASS_) return ADMIN_PASSWORD;
   return PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
 }
-const isAdmin_ = b => { const p = adminPass_(); return !!p && p.length >= 8 && String(b.admin || '') === p; };
+const isAdmin_ = b => { const p = adminPass_(); return !!p && p.length >= 8 && String(b.admin || '') === p && String(b.adminLogin || '').trim().toLowerCase() === ADMIN_LOGIN.toLowerCase(); };
 
 /* ---------- Sign in with Google ----------
    The browser sends the ID token it got from Google. google_ checks it the way Google asks: RS256 signature against Google's public keys, then aud, iss and exp.
